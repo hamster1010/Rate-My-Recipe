@@ -16,3 +16,22 @@ def plot_bayesian_comparison(df, top_n=10):
     plt.grid(axis='x', linestyle='--', alpha=0.7)
     plt.tight_layout()
     plt.show()
+
+
+def plot_review_count_comparison(df, top_n=10):
+    """Compare review counts of top recipes under two ranking methods."""
+    naive_top = df.nlargest(top_n, "avg_rating")
+    bayesian_top = df.nlargest(top_n, "quality_score")
+
+    labels = ["Naive ranking", "Bayesian ranking"]
+    counts = [
+        naive_top["review_count"].mean(),
+        bayesian_top["review_count"].mean()
+    ]
+
+    plt.figure(figsize=(7, 5))
+    plt.bar(labels, counts, color=["steelblue", "mediumseagreen"])
+    plt.ylabel("Average number of ratings")
+    plt.title(f"Review Count Comparison of Top {top_n} Recipes")
+    plt.tight_layout()
+    plt.show()
