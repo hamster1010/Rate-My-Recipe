@@ -28,3 +28,29 @@ def compute_bayesian_score(df, C, m=10, rating_col='avg_rating', count_col='revi
     # Bayesian shrinkage scoring calculation
     quality_score = (v / (v + m)) * R + (m / (v + m)) * C
     return quality_score
+
+
+def aggregate_ratings(interactions: pd.DataFrame) -> pd.DataFrame:
+    """Aggregate valid ratings and review counts by recipe ID."""
+    return interactions.groupby("recipe_id").agg(
+        avg_rating=("rating", "mean"),
+        review_count=("rating", "count")
+    ).reset_index()
+
+
+def merge_recipe_data(recipes: pd.DataFrame,
+                      ratings: pd.DataFrame) -> pd.DataFrame:
+    """Merge recipe metadata with aggregated rating statistics."""
+    recipes = recipes.copy()
+    ratings = ratings.copy()
+
+    recipes["recipe_id"] = recipes["recipe_id"].astype(str)
+    ratings["recipe_id"] = ratings["recipe_id"].astype(str)
+
+    return pd.merge(recipes, ratings, on="recipe_id", how="inner")
+
+
+def filter_by_prep_time(df: pd.DataFrame,
+                        max_minutes: int = 30) -> pd.DataFrame:
+    """Select recipes with preparation times from 1 to max_minutes."""
+    return df[df["prep_time"].between(1, max_minutes)].copy()
