@@ -19,3 +19,6 @@ env/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Anaconda generated files
+anaconda_projects/

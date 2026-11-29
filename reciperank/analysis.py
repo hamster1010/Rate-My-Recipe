@@ -1,5 +1,4 @@
 import pandas as pd
-import numpy as np
 
 def calculate_global_average(df, rating_col='avg_rating'):
     """
@@ -31,7 +30,15 @@ def compute_bayesian_score(df, C, m=10, rating_col='avg_rating', count_col='revi
 
 
 def aggregate_ratings(interactions: pd.DataFrame) -> pd.DataFrame:
-    """Aggregate valid ratings and review counts by recipe ID."""
+    """
+    Aggregate valid ratings by recipe ID.
+
+    Parameters:
+        interactions: DataFrame containing valid user ratings.
+
+    Returns:
+        DataFrame containing average ratings and review counts.
+    """
     return interactions.groupby("recipe_id").agg(
         avg_rating=("rating", "mean"),
         review_count=("rating", "count")
@@ -40,7 +47,16 @@ def aggregate_ratings(interactions: pd.DataFrame) -> pd.DataFrame:
 
 def merge_recipe_data(recipes: pd.DataFrame,
                       ratings: pd.DataFrame) -> pd.DataFrame:
-    """Merge recipe metadata with aggregated rating statistics."""
+    """
+    Merge recipe metadata with rating statistics.
+
+    Parameters:
+        recipes: DataFrame containing recipe metadata.
+        ratings: DataFrame containing aggregated ratings.
+
+    Returns:
+        Merged DataFrame containing recipes with valid ratings.
+    """
     recipes = recipes.copy()
     ratings = ratings.copy()
 
@@ -52,5 +68,15 @@ def merge_recipe_data(recipes: pd.DataFrame,
 
 def filter_by_prep_time(df: pd.DataFrame,
                         max_minutes: int = 30) -> pd.DataFrame:
-    """Select recipes with preparation times from 1 to max_minutes."""
+    """
+    Filter recipes by preparation time.
+
+    Parameters:
+        df: DataFrame containing recipe information.
+        max_minutes: Maximum allowed preparation time.
+
+    Returns:
+        DataFrame containing recipes with preparation times
+        between 1 and max_minutes.
+    """
     return df[df["prep_time"].between(1, max_minutes)].copy()
